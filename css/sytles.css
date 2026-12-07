@@ -1,0 +1,71 @@
+/* CampusLedger — Custom CSS3 Refinements & Accessibility Utilities */
+
+:root {
+  --cl-focus-ring: #047857;
+}
+
+/* Prevent horizontal overflow on small 320px viewports */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* High-visibility keyboard focus states for Lighthouse Accessibility >= 95 */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--cl-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Accessible loading spinner for async fetch states */
+.spinner {
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2.5px solid #cbd5e1;
+  border-top-color: #047857;
+  border-radius: 9999px;
+  animation: cl-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes cl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    border-top-color: #047857;
+    border-right-color: #047857;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean print layout for students sharing summaries with sponsors/guardians */
+@media print {
+  header button,
+  #quick-add-heading,
+  #expense-form,
+  #converter-form,
+  #fx-status-region,
+  #clear-all-btn,
+  #toggle-budget-form-btn,
+  .delete-expense-btn {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+}

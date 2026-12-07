@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="CampusLedger — A mobile-first semester expenditure tracker and Safe-to-Spend daily allowance calculator for university students."
+    />
+    <title>CampusLedger | Student Semester Budget &amp; Expense Tracker</title>
+
+    <!-- Pinned Tailwind CSS v4 Browser CDN (add verified SRI integrity attribute before final deploy) -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Custom CSS refinements, focus states, and print rules -->
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body
+    class="min-h-screen bg-slate-50 text-slate-900 antialiased overflow-x-hidden"
+  >
+    <!-- Keyboard Skip Link -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald-800 focus:px-4 focus:py-2 focus:text-white focus:shadow-lg"
+    >
+      Skip to main content
+    </a>
+
+    <!-- Global Live Region for Screen Readers & Async Feedback -->
+    <div
+      id="global-status"
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <!-- Top Navigation / Header -->
+    <header class="border-b border-slate-200 bg-white sticky top-0 z-30">
+      <div
+        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6"
+      >
+        <div class="flex items-center gap-2.5">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-700 font-bold text-white"
+            aria-hidden="true"
+          >
+            CL
+          </div>
+          <div>
+            <h1
+              class="text-lg font-bold tracking-tight text-slate-900 leading-tight"
+            >
+              CampusLedger
+            </h1>
+            <p
+              id="header-semester-badge"
+              class="text-xs font-medium text-slate-600"
+            >
+              Semester Budget Tracker
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="load-sample-btn"
+            type="button"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer"
+          >
+            Load Sample Semester
+          </button>
+          <button
+            id="export-csv-btn"
+            type="button"
+            class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 cursor-pointer"
+          >
+            Export CSV
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Visible Async / App Notification Banner -->
+    <div
+      id="app-banner"
+      class="hidden mx-auto max-w-6xl px-4 pt-4 sm:px-6"
+      role="status"
+      aria-live="polite"
+    >
+      <div
+        id="app-banner-inner"
+        class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium"
+      >
+        <p id="app-banner-text"></p>
+        <button
+          id="app-banner-close"
+          type="button"
+          aria-label="Dismiss notification"
+          class="rounded px-2 py-1 text-xs font-bold hover:opacity-75 cursor-pointer"
+        >
+          Dismiss
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main
+      id="main-content"
+      class="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6"
+    >
+      <!-- Top Row: Safe-to-Spend Hero + Quick Add Expense -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Safe-to-Spend Hero Card -->
+        <section
+          aria-labelledby="safe-to-spend-heading"
+          class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5"
+        >
+          <div>
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2
+                  id="safe-to-spend-heading"
+                  class="text-xs font-bold uppercase tracking-wider text-emerald-800"
+                >
+                  Safe to Spend Today
+                </h2>
+                <p
+                  id="safe-daily-amount"
+                  class="mt-1 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900"
+                >
+                  KES 0 / day
+                </p>
+              </div>
+              <button
+                id="toggle-budget-form-btn"
+                type="button" 
+                aria-expanded="false"
+                aria-controls="budget-settings-panel"
+                class="rounded-lg border border-emerald-700 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 cursor-pointer"
+              >
+                Edit Semester Budget
+              </button>
+            </div>
+
+            <!-- Key Semester Metrics -->
+            <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                <dt class="text-xs font-medium text-slate-600">
+                  Remaining Funds
+                </dt>
+                <dd
+                  id="metric-remaining"
+                  class="mt-1 text-base sm:text-lg font-bold text-slate-900"
+                >
+                  KES 0
+                </dd>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                <dt class="text-xs font-medium text-slate-600">Total Spent</dt>
+                <dd
+                  id="metric-spent"
+                  class="mt-1 text-base sm:text-lg font-bold text-slate-900"
+                >
+                  KES 0
+                </dd>
+              </div>
+              <div
+                class="col-span-2 sm:col-span-1 rounded-xl bg-slate-50 p-3 border border-slate-100"
+              >
+                <dt class="text-xs font-medium text-slate-600">Days Left</dt>
+                <dd
+                  id="metric-days-left"
+                  class="mt-1 text-base sm:text-lg font-bold text-slate-900"
+                >
+                  0 days
+                </dd>
+              </div>
+            </dl>
+
+            <!-- Overall Semester Progress Bar -->
+            <div class="mt-5">
+              <div
+                class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                <span id="budget-summary-label">Semester Budget Used</span>
+                <span id="budget-percent-label">0% used</span>
+              </div>
+              <div
+                class="h-3 w-full overflow-hidden rounded-full bg-slate-200"
+                role="progressbar"
+                aria-label="Overall semester budget used"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                id="overall-progress-track"
+              >
+                <div
+                  id="overall-progress-bar"
+                  class="h-full rounded-full bg-emerald-700 transition-all duration-300"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Category Threshold Warnings (80% Amber / 100% Crimson) -->
+            <div
+              id="warning-alerts-container"
+              class="mt-4 space-y-2"
+              role="alert"
+              aria-live="polite"
+            ></div>
+          </div>
+
+          <!-- Collapsible Semester Budget Configuration Form -->
+          <div
+            id="budget-settings-panel"
+            class="hidden border-t border-slate-200 pt-4"
+          >
+            <h3 class="text-sm font-bold text-slate-900 mb-3">
+              Configure Semester Budget
+            </h3>
+            <form
+              id="budget-form"
+              class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+            >
+              <div>
+                <label
+                  for="semester-name"
+                  class="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Semester Name
+                </label>
+                <input
+                  id="semester-name"
+                  name="semesterName"
+                  type="text"
+                  maxlength="40"
+                  required
+                  placeholder="e.g., Sep – Dec 2026"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                />
+              </div>
+              <div>
+                <label
+                  for="semester-budget"
+                  class="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Total Semester Funds (KES)
+                </label>
+                <input
+                  id="semester-budget"
+                  name="totalBudget"
+                  type="number"
+                  min="100"
+                  step="50"
+                  required
+                  placeholder="e.g., 35000"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                />
+              </div>
+              <div>
+                <label
+                  for="semester-start"
+                  class="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Start Date
+                </label>
+                <input
+                  id="semester-start"
+                  name="startDate"
+                  type="date"
+                  required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                />
+              </div>
+              <div>
+                <label
+                  for="semester-end"
+                  class="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  End Date
+                </label>
+                <input
+                  id="semester-end"
+                  name="endDate"
+                  type="date"
+                  required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                />
+              </div>
+              <div
+                class="sm:col-span-2 flex flex-wrap items-center justify-end gap-2 pt-1"
+              >
+                <button
+                  id="cancel-budget-btn"
+                  type="button"
+                  class="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                >
+                  Save Semester Budget
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 10-Second Quick Add Expense Form -->
+        <section
+          aria-labelledby="quick-add-heading"
+          class="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm"
+        >
+          <h2
+            id="quick-add-heading"
+            class="text-xs font-bold uppercase tracking-wider text-slate-700"
+          >
+            Quick Add Expense
+          </h2>
+          <p class="mt-1 text-xs text-slate-600">
+            Log cash, M-Pesa, or card spending in under 10 seconds.
+          </p>
+
+          <form id="expense-form" class="mt-4 space-y-3.5" novalidate>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  for="expense-amount"
+                  class="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Amount (KES)
+                </label>
+                <input
+                  id="expense-amount"
+                  name="amount"
+                  type="number"
+                  inputmode="decimal"
+                  min="1"
+                  step="1"
+                  required
+                  placeholder="150"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                />
+              </div>
+              <div>
+                <label
+                  for="expense-category"
+                  class="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Category
+                </label>
+                <select
+                  id="expense-category"
+                  name="category"
+                  required
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                >
+                  <!-- Populated dynamically from data/presets.json -->
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="expense-note"
+                class="block text-xs font-semibold text-slate-700 mb-1"
+              >
+                Note / Item
+              </label>
+              <input
+                id="expense-note"
+                name="note"
+                type="text"
+                maxlength="80"
+                required
+                placeholder="e.g., Cafeteria lunch, Stage matatu, Library print"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  for="expense-method"
+                  class="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Payment Method
+                </label>
+                <select
+                  id="expense-method"
+                  name="method"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                >
+                  <option value="M-Pesa">M-Pesa</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Card</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  for="expense-date"
+                  class="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Date
+                </label>
+                <input
+                  id="expense-date"
+                  name="date"
+                  type="date"
+                  required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                />
+              </div>
+            </div>
+
+            <p
+              id="expense-form-error"
+              class="hidden text-xs font-semibold text-red-700"
+              role="alert"
+            ></p>
+
+            <button
+              type="submit"
+              class="w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer"
+            >
+              + Log Expense
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Middle Row: Category Progress Bars + Live Stipend Currency Converter -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Category Spending Progress Bars -->
+        <section
+          aria-labelledby="category-breakdown-heading"
+          class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2
+                id="category-breakdown-heading"
+                class="text-xs font-bold uppercase tracking-wider text-slate-700"
+              >
+                Category Spending Caps
+              </h2>
+              <p class="mt-0.5 text-xs text-slate-600">
+                Alerts trigger at 80% (amber) and 100% (red) of each category
+                target.
+              </p>
+            </div>
+          </div>
+
+          <div id="category-bars-container" class="mt-4 space-y-3.5">
+            <!-- Rendered safely via DOM methods in js/main.js -->
+          </div>
+        </section>
+
+        <!-- Live Stipend Currency Converter (Async API) -->
+        <section
+          aria-labelledby="converter-heading"
+          class="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between"
+        >
+          <div>
+            <h2
+              id="converter-heading"
+              class="text-xs font-bold uppercase tracking-wider text-slate-700"
+            >
+              Live Stipend Currency Converter
+            </h2>
+            <p class="mt-0.5 text-xs text-slate-600">
+              Convert USD, EUR, or GBP allowances to KES using live exchange
+              rates.
+            </p>
+
+            <form id="converter-form" class="mt-4 space-y-3" novalidate>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="sm:col-span-1">
+                  <label
+                    for="fx-amount"
+                    class="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Amount
+                  </label>
+                  <input
+                    id="fx-amount"
+                    name="fxAmount"
+                    type="number"
+                    inputmode="decimal"
+                    min="1"
+                    step="any"
+                    value="100"
+                    required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="fx-from"
+                    class="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    From
+                  </label>
+                  <select
+                    id="fx-from"
+                    name="fxFrom"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                  >
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="fx-to"
+                    class="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    To
+                  </label>
+                  <select
+                    id="fx-to"
+                    name="fxTo"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                  >
+                    <option value="KES">KES (KSh)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                id="fx-submit-btn"
+                type="submit"
+                class="w-full rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer"
+              >
+                Convert Live Rate
+              </button>
+            </form>
+
+            <!-- Async UI States: Loading / Success / Error -->
+            <div
+              id="fx-status-region"
+              class="mt-4"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <!-- Loading State -->
+              <div
+                id="fx-loading"
+                class="hidden items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-700"
+              >
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Fetching live exchange rate…</span>
+              </div>
+
+              <!-- Success State -->
+              <div
+                id="fx-success"
+                class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4"
+              >
+                <p
+                  class="text-xs font-semibold uppercase tracking-wide text-emerald-800"
+                >
+                  Converted Stipend
+                </p>
+                <p
+                  id="fx-result-value"
+                  class="mt-1 text-2xl font-extrabold text-slate-900"
+                ></p>
+                <p id="fx-rate-meta" class="mt-1 text-xs text-slate-700"></p>
+                <button
+                  id="fx-add-budget-btn"
+                  type="button"
+                  class="hidden mt-3 w-full rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800 cursor-pointer"
+                >
+                  + Add Converted KES to Semester Budget
+                </button>
+              </div>
+
+              <!-- Error / Offline State -->
+              <div
+                id="fx-error"
+                class="hidden rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"
+                role="alert"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-wide text-red-800"
+                >
+                  Unable to Fetch Live Rate
+                </p>
+                <p id="fx-error-message" class="mt-1 text-xs text-red-800"></p>
+                <button
+                  id="fx-retry-btn"
+                  type="button"
+                  class="mt-3 rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer"
+                >
+                  Retry Connection
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Row: Filterable Recent Expense Ledger -->
+      <section
+        aria-labelledby="ledger-heading"
+        class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4"
+        >
+          <div>
+            <h2
+              id="ledger-heading"
+              class="text-xs font-bold uppercase tracking-wider text-slate-700"
+            >
+              Recent Expense Ledger
+            </h2>
+            <p id="ledger-count-label" class="mt-0.5 text-xs text-slate-600">
+              0 expenses recorded
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="ledger-filter-category" class="sr-only"
+              >Filter by category</label
+            >
+            <select
+              id="ledger-filter-category"
+              class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+            >
+              <option value="ALL">All Categories</option>
+              <!-- Additional options populated from presets -->
+            </select>
+
+            <button
+              id="clear-all-btn"
+              type="button"
+              class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 hover:bg-red-100 cursor-pointer"
+            >
+              Reset Ledger
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="ledger-empty-state" class="py-10 text-center">
+          <p class="text-sm font-semibold text-slate-700">
+            No expenses logged yet.
+          </p>
+          <p class="mt-1 text-xs text-slate-600">
+            Use Quick Add above or click “Load Sample Semester” to see
+            CampusLedger in action.
+          </p>
+        </div>
+
+        <!-- Expense List Container -->
+        <ul
+          id="expense-list"
+          class="divide-y divide-slate-100"
+          aria-label="Recorded expenses"
+        >
+          <!-- Populated safely via DOM methods in js/main.js -->
+        </ul>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white mt-10">
+      <div
+        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-slate-600 sm:px-6"
+      >
+        <p>CampusLedger — Built by Mohamed Dayib for university students.</p>
+        <p>Data stays private in your browser (localStorage).</p>
+      </div>
+    </footer>
+
+    <script src="./js/main.js" defer></script>
+  </body>
+</html>

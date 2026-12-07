@@ -1,0 +1,106 @@
+{
+  "categories": [
+    {
+      "id": "Meals",
+      "label": "Meals & Cafeteria",
+      "capPercent": 38
+    },
+    {
+      "id": "Matatu/Transit",
+      "label": "Matatu & Transit",
+      "capPercent": 20
+    },
+    {
+      "id": "Academics",
+      "label": "Academics & Printing",
+      "capPercent": 15
+    },
+    {
+      "id": "Data",
+      "label": "Data & Utilities",
+      "capPercent": 12
+    },
+    {
+      "id": "Personal",
+      "label": "Personal & Upkeep",
+      "capPercent": 10
+    },
+    {
+      "id": "Other",
+      "label": "Other",
+      "capPercent": 5
+    }
+  ],
+  "sampleSemester": {
+    "name": "Sep – Dec 2026 Semester",
+    "totalBudget": 36000,
+    "durationDays": 98,
+    "daysElapsed": 42,
+    "expenses": [
+      {
+        "id": "sample-1",
+        "amount": 180,
+        "category": "Meals",
+        "note": "Cafeteria lunch (ugali & beef)",
+        "method": "M-Pesa",
+        "daysAgo": 0
+      },
+      {
+        "id": "sample-2",
+        "amount": 80,
+        "category": "Matatu/Transit",
+        "note": "Morning campus matatu fare",
+        "method": "Cash",
+        "daysAgo": 0
+      },
+      {
+        "id": "sample-3",
+        "amount": 120,
+        "category": "Academics",
+        "note": "Library printing & binding lab report",
+        "method": "M-Pesa",
+        "daysAgo": 1
+      },
+      {
+        "id": "sample-4",
+        "amount": 500,
+        "category": "Data",
+        "note": "Weekly Safaricom data bundle",
+        "method": "M-Pesa",
+        "daysAgo": 2
+      },
+      {
+        "id": "sample-5",
+        "amount": 4200,
+        "category": "Meals",
+        "note": "Weekly hostel groceries & breakfast supplies",
+        "method": "M-Pesa",
+        "daysAgo": 4
+      },
+      {
+        "id": "sample-6",
+        "amount": 6800,
+        "category": "Meals",
+        "note": "First month campus cafeteria & supper",
+        "method": "M-Pesa",
+        "daysAgo": 12
+      },
+      {
+        "id": "sample-7",
+        "amount": 3200,
+        "category": "Matatu/Transit",
+        "note": "Monthly commute fares (CBD – Campus)",
+        "method": "Cash",
+        "daysAgo": 14
+      },
+      {
+        "id": "sample-8",
+        "amount": 1450,
+        "category": "Personal",
+        "note": "Toiletries & laundry detergent",
+        "method": "M-Pesa",
+        "daysAgo": 16
+      }
+    ]
+  }
+}
